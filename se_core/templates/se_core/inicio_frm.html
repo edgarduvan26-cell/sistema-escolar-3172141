@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}LOGIN{% endblock %}
+{% include 'includes/navbar.html' %}
+{% block contenido %}
+<h1>INICIO DE SESION</h1>
+<form action="{% url 'inicio_frm' %}" method="post">
+    {% csrf_token %}
+    <label for="email">CORREO</label>
+    <input type="email" name="correo" placeholder="corre electronico" required>
+    <label for="password">CONTRASEÑA</label>
+    <input type="password" name="clave" required>
+    <input type="submit" value="INICIAR SESION">
+
+</form>
+{% endblock %}
+{% include 'includes/footer.html' %}

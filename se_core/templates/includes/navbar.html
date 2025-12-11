@@ -1,0 +1,20 @@
+<nav>
+    <ul>
+        <li><a href="{% url 'index' %}">INICIO</a></li>
+
+        <li><a href="{% url 'acercade' %}">ACERCA DE</a></li>
+
+        <li><a href="{% url 'misionvision' %}">MISION Y VISION</a></li>
+
+        <li><a href="{% url 'contactenos' %}">CONTACTANOS</a></li>
+
+        {% if user.is_authenticated %}
+        <li><a href=>#</a> <span>{{ user.get_short_name }}: CERRAR SESION</span></li>
+
+        {% else %}
+        <li><a href="{% url 'inicio_frm' %}">INICIAR SESION</a></li>
+        <li><a href="#">REGISTRARSE</a></li>
+        
+        {% endif %}
+    </ul>
+</nav>

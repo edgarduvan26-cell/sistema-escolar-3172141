@@ -1,0 +1,41 @@
+{%load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> {% block titulo %} {% endblock %} </title>
+</head>
+<body>
+<!-- NAVBAR-->
+    <nav>
+        {% include 'includes/navbar.html' %}
+    </nav>
+<!-- ASIDE (MENU LATERAL IZQUIERDO PARA LA SESION DE ADMINISTRADOR)-->
+    {% if user.is_authenticated %}
+    <aside class="layout-aside">
+    {% block aside %}
+        {% if user.rol.nombre == 'coordinador academico' %}
+            {% include 'includes/aside_coordinador.html' %}
+        {% elif user.rol.nombre == 'docente' %}
+            {% include 'include/aside_docente.html' %}
+        {% endif %}
+    {% endblock %}
+</aside>
+{% endif %}
+
+<!--CONTENIDO CENTRAL-->
+<main class="layout-content">
+    {% block contenido %} {% endblock %}
+</main>
+
+<!-- PIE DE PAGINA-->
+ {% include 'includes/footer.html' %}
+
+ <!-- CSS Y JS -->
+<link rel="stylesheet" href="{% static 'css/boostrap.min.css' %}">
+<script src="{% static 'js/boostrap.bundle.min.js' %}"></script>
+
+{% block extra_css_js %} {% endblock %}
+</body>
+</html>
