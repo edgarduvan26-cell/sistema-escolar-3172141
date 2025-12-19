@@ -3,14 +3,17 @@
 {% include 'includes/navbar.html' %}
 {% block contenido %}
 <h1>INICIO DE SESION</h1>
-<form action="{% url 'inicio_frm' %}" method="post">
+<form action="{% url 'login' %}" method="post">
     {% csrf_token %}
     <label for="email">CORREO</label>
     <input type="email" name="correo" placeholder="corre electronico" required>
     <label for="password">CONTRASEÑA</label>
     <input type="password" name="clave" required>
     <input type="submit" value="INICIAR SESION">
-
 </form>
+{% if mensaje %}
+    <h5>{{ mensaje }}</h5>
+{% endif %}
+
 {% endblock %}
 {% include 'includes/footer.html' %}

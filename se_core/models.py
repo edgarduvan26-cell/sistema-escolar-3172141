@@ -1,7 +1,9 @@
 from django.conf import settings
 from django.db import models
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission, User
+from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin, Group, Permission, User
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from .manager import UsuarioManager
 
 
 # Create your models here.
@@ -153,7 +155,7 @@ class Grados(models.Model):
 
 class Areas(models.Model):
     nombre = models.CharField(max_length=100)
-    obligatoria = models.BooleanField(defaul=True)
+    obligatoria = models.BooleanField(default=True)
 
     class Meta:
             verbose_name = "Area"
@@ -187,7 +189,7 @@ class Grupos(models.Model):
             verbose_name_plural = "Grupos"
 
     def __str__(self):
-            return f"{self.nombre}" ({self.grado})
+            return f"{self.nombre} ({self.grado})"
 
 
 class Temas(models.Model):
@@ -198,54 +200,49 @@ class Temas(models.Model):
         verbose_name = "Tema"
         verbose_name_plural = "Temas"
 
-    def _str_(self):
-        return f"{self.nombre}" ({self.asignatura.nombre})
+    def __str__(self):
+        return f"{self.nombre} ({self.asignatura.nombre})"
     
 
 #------------------------------------------------------------------------------------------------
 #--------------------------------------USUARIO PERSONALIZADO-------------------------------------
 
-class UsuarioManager(BaseUserManager):
-    def create_user(self, correo, password=None, **extra_fields):
-        if not correo:
-            raise ValueError('El correo es obligatorio')
-        correo= self.normalize_email(correo)
-        user = self.model(correo=correo, **extra_fields)
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-    
-    def create_superuser(self, correo, password=None, **extra_fields):
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-        return self.create_user(correo, password, **extra_fields)
 
 
-class Usuario(AbstractBaseUser, PermissionsMixin):
-    correo = models.EmailField(unique=True)
+class Usuarios(AbstractBaseUser, PermissionsMixin):
+    correo = models.EmailField(_('direccion de correo electronico'), unique=True)
     rol = models.ForeignKey(Roles, on_delete=models.PROTECT, null=True, blank=True)
 
-    Tipos_Documento = models.ForeignKey(Tipos_Documento, on_delete=models.PROTECT, null=True)
-    numero_documento = models.ForeignKey(max_length=20, unique=True, null=True)
+# Tipo_Documento = models.ForeignKey(Tipos_Documento, on_delete=models.PROTECT, null=True)
+  # numero_documento = models.CharField(max_length=20, unique=True, null=True)
 
-    municipio_identificacion = models.ForeignKey(Ciudades, null=True, blank=True, on_delete=models.SET_NULL, related_name='usuarios_por_municipios_ident')
+    #municipio_identificacion = models.ForeignKey(
+     #       Ciudades,
+      #      null=True, 
+       #     blank=True, 
+        #    on_delete=models.SET_NULL, 
+         #   related_name='usuarios_por_municipios_ident')
     
-    activado_por =models.ForeignKey(settings.AUTH.USER.MODEL, null=True, blank=True, on_delete=models.SET_NUL, related_name='usuarios_activados', verbose_name='activado por')
+    activado_por =models.ForeignKey(
+            settings.AUTH_USER_MODEL, 
+            null=True, blank=True, 
+            on_delete=models.SET_NULL,
+            related_name='usuarios_activados', verbose_name='activado por')
 
     fecha_creacion = models.DateField(default=timezone.now)
-    is_activate = models.BooleanField(default=False) # la cuenta queda activa hasta validacion
+    is_activate = models.BooleanField(default=False) # la cuenta queda inactiva hasta validacion
     is_staff = models.BooleanField(default=False)
 
     groups = models.ManyToManyField(Group, blank=True, related_name='usuario_set')
     user_permissions = models.ManyToManyField(Permission, blank=True, related_name='usuario_set')
-USERNAME_FIELD = 'correo'
-REQUIRED_FIELDS = []
 
-objects = UsuarioManager()
+    USERNAME_FIELD = 'correo'
+    REQUIRED_FIELDS = ['nombre']
+    objects = UsuarioManager()
 
-class Meta:
-    verbose_name = "Usuario"
-    verbose_name_plural = "Usuarios"
+    class Meta:
+        verbose_name = "Usuario"
+        verbose_name_plural = "Usuarios"
 
-def _str_(self):
-    return self.correo
+    def __str__(self):
+        return self.correo
